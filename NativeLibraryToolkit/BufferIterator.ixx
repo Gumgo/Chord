@@ -297,8 +297,8 @@ namespace Chord
     Unroll<0, ArrayLength(IterationElementCounts)>(
       [&]<usz IterationElementCountIndex>()
       {
-      static constexpr usz IterationElementCount = IterationElementCounts[IterationElementCountIndex];
-      static_assert(IsPowerOfTwo(IterationElementCount));
+        static constexpr usz IterationElementCount = IterationElementCounts[IterationElementCountIndex];
+        static_assert(IsPowerOfTwo(IterationElementCount));
         if constexpr (IsIterationSupported<IterationElementCount, TBuffers...>())
         {
           usz endSampleIndex = sampleCount & ~(IterationElementCount - 1);
@@ -306,6 +306,9 @@ namespace Chord
           while (sampleIndex < endSampleIndex)
           {
             // Load values for each buffer. For constant buffers, indices are masked with 0 so that they always load from the beginning of the buffer.
+            // !!! This is broken for cases where in/out buffers are shared - element 0 will be overwritten. To fix it, we can detect whether a buffer is being
+			// shared (we should set a bool on the buffer in this case if we don't already), then copy the beginning of the buffer into a SIMD-sized static
+			// buffer in InputBufferData.
             auto bufferValuesTuple = std::apply(
               [&]<typename... TBufferData>(TBufferData&&... bufferData)
                 { return std::make_tuple(LoadBufferValue<IterationElementCount>(bufferData, sampleIndex)...); },
@@ -314,8 +317,8 @@ namespace Chord
             auto CallCallback =
               [&](auto&&... args)
               {
-                if constexpr (requires { callback.operator()<IterationElementCount>(std::forward<decltype(args)>(args)...); })
-                  { callback.operator()<IterationElementCount>(std::forward<decltype(args)>(args)...); }
+                if constexpr (requires { callback.template operator()<IterationElementCount>(std::forward<decltype(args)>(args)...); })
+                  { callback.template operator()<IterationElementCount>(std::forward<decltype(args)>(args)...); }
                 else if constexpr (requires { callback(std::forward<decltype(args)>(args)...); })
                   { callback(std::forward<decltype(args)>(args)...); }
                 else

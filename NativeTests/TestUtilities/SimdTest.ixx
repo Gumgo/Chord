@@ -11,7 +11,7 @@ namespace Chord
   constexpr void RunIfSupported(TFunc&& func)
   {
     if constexpr (IsSimdTypeSupported<TElement, ElementCount>)
-      { func.operator()<TElement, ElementCount>(); }
+      { func.template operator()<TElement, ElementCount>(); }
   }
 
   export

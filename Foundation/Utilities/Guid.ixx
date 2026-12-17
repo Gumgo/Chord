@@ -49,7 +49,8 @@ namespace Chord
 
       static constexpr std::optional<Guid> TryParse(const char* str)
       {
-        static constexpr usz ByteGroupSizes[] = { 4, 2, 2, 2, 6 };
+        // This should be static but MSVC gives a weird error so I'm leaving it off
+        constexpr usz ByteGroupSizes[] = { 4, 2, 2, 2, 6 };
         if (NullTerminatedStringLength(str) != ByteCount * 2 + ArrayLength(ByteGroupSizes) - 1)
           { return std::nullopt; }
 
